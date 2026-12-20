@@ -2,17 +2,35 @@
 
 namespace PaymentGateway.Api.Services;
 
-public class PaymentsRepository
+public interface IPaymentsRepository
 {
-    public List<PostPaymentResponse> Payments = new();
-    
-    public void Add(PostPaymentResponse payment)
+    void Add(PostPaymentResponse payment);
+    PostPaymentResponse? Get(Guid id);
+}
+
+public sealed class PaymentsRepository : IPaymentsRepository
+{
+    private readonly object _lock = new();
+    private readonly List<PostPaymentResponse> _payments = [];
+
+    public IReadOnlyCollection<PostPaymentResponse> Payments
     {
-        Payments.Add(payment);
+        get
+        {
+            lock (_lock)
+                return _payments.ToArray();
+        }
     }
 
-    public PostPaymentResponse Get(Guid id)
+    public void Add(PostPaymentResponse payment)
     {
-        return Payments.FirstOrDefault(p => p.Id == id);
+        lock (_lock)
+            _payments.Add(payment);
+    }
+
+    public PostPaymentResponse? Get(Guid id)
+    {
+        lock (_lock)
+            return _payments.FirstOrDefault(p => p.Id == id);
     }
 }
