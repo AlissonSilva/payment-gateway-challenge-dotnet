@@ -1,0 +1,43 @@
+@baseUrl = http://localhost:5067
+
+### Process an authorized payment
+POST {{baseUrl}}/api/payments
+Content-Type: application/json
+
+{
+  "cardNumber": "2222405343241111",
+  "expiryMonth": 12,
+  "expiryYear": 2030,
+  "currency": "GBP",
+  "amount": 1050,
+  "cvv": "123"
+}
+
+### Process a declined payment
+POST {{baseUrl}}/api/payments
+Content-Type: application/json
+
+{
+  "cardNumber": "2222405343248878",
+  "expiryMonth": 12,
+  "expiryYear": 2030,
+  "currency": "USD",
+  "amount": 250,
+  "cvv": "456"
+}
+
+### Reject an invalid payment
+POST {{baseUrl}}/api/payments
+Content-Type: application/json
+
+{
+  "cardNumber": "123",
+  "expiryMonth": 13,
+  "expiryYear": 2020,
+  "currency": "ABC",
+  "amount": -1,
+  "cvv": "12"
+}
+
+### Retrieve a payment
+GET {{baseUrl}}/api/payments/00000000-0000-0000-0000-000000000000
